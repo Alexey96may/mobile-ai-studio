@@ -12,8 +12,8 @@ Mobile AI Studio is a lightweight, zero-dependency Node.js web interface and bac
 
 | Screen                   | Preview                                            |
 | :----------------------- | :------------------------------------------------- |
-| **Main Studio**          | ![Main Studio](./docs/studio-main.png)             |
-| **Recording & Playback** | ![Recording and Playback](./docs/voice-stream.png) |
+| **Main Studio**          | ![Main Studio](./docs/studio-main.jpg)             |
+| **Recording & Playback** | ![Recording and Playback](./docs/voice-stream.jpg) |
 
 ---
 
