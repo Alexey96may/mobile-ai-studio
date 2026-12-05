@@ -343,6 +343,35 @@
             </div>
         </main>
 
+        <script>
+            (function () {
+                try {
+                    var saved = localStorage.getItem("mobile_ai_studio.lang");
+                    if (!saved) return;
+                    var wrapper = document.getElementById("langSelectWrapper");
+                    var valueEl = document.getElementById("langSelectValue");
+                    var opts = document.querySelectorAll(
+                        "#langListbox [role='option']",
+                    );
+                    var target = Array.prototype.find.call(opts, function (o) {
+                        return o.dataset.value === saved;
+                    });
+                    if (!target) return;
+                    if (wrapper) wrapper.dataset.value = saved;
+                    if (valueEl)
+                        valueEl.textContent = target.textContent.trim();
+                    Array.prototype.forEach.call(opts, function (o) {
+                        var active = o === target;
+                        o.classList.toggle("is-selected", active);
+                        o.setAttribute(
+                            "aria-selected",
+                            active ? "true" : "false",
+                        );
+                    });
+                } catch (_) {}
+            })();
+        </script>
+
         <script type="module" src="/js/app.js"></script>
     </body>
 </html>

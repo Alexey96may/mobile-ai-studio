@@ -1,4 +1,5 @@
 import { createCustomSelect } from "./select.js";
+import { uiState, saveLang } from "./state.js";
 
 export const sendBtn = document.getElementById("sendBtn");
 export const recBtn = document.getElementById("recBtn");
@@ -21,6 +22,13 @@ export const langSelectEl = createCustomSelect(
     langSelectTriggerEl,
     langSelectValueEl,
     langListboxEl,
+    {
+        storageKey: "mobile_ai_studio.lang",
+        onChange: (val) => {
+            uiState.lang = val;
+            saveLang(val);
+        },
+    },
 );
 
 export const promptEl = document.getElementById("prompt");

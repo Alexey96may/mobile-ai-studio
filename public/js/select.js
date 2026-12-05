@@ -1,21 +1,74 @@
-export function createCustomSelect(wrapperEl, triggerEl, valueEl, listboxEl) {
+export function createCustomSelect(
+    wrapperEl,
+    triggerEl,
+    valueEl,
+    listboxEl,
+    optionsConfig = {},
+) {
+    const {
+        storageKey = null,
+        allowedValues = null,
+        onChange = null,
+    } = optionsConfig;
     const options = Array.from(listboxEl.querySelectorAll('[role="option"]'));
+
+    function readStoredValue() {
+        if (!storageKey) return null;
+        try {
+            const raw = window.localStorage.getItem(storageKey);
+            if (!raw) return null;
+            if (allowedValues && !allowedValues.has(raw)) return null;
+            return options.some((opt) => opt.dataset.value === raw)
+                ? raw
+                : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeStoredValue(val) {
+        if (!storageKey) return;
+        try {
+            window.localStorage.setItem(storageKey, val);
+        } catch {
+            // Ignore storage errors
+        }
+    }
+
     let currentValue =
+        readStoredValue() ||
         wrapperEl.dataset.value ||
         (options[0] && options[0].dataset.value) ||
         "en";
+
     let activeIndex = Math.max(
         0,
         options.findIndex((opt) => opt.dataset.value === currentValue),
     );
 
-    function syncSelection(index, focusOption = false) {
+    function emitChange(persist = false) {
+        if (persist) {
+            writeStoredValue(currentValue);
+        }
+        if (typeof onChange === "function") {
+            onChange(currentValue);
+        }
+        wrapperEl.dispatchEvent(
+            new CustomEvent("change", { detail: { value: currentValue } }),
+        );
+    }
+
+    function syncSelection(index, focusOption = false, persist = false) {
         if (!options.length) return;
         activeIndex = Math.max(0, Math.min(options.length - 1, index));
         const selectedOpt = options[activeIndex];
         currentValue = selectedOpt.dataset.value || currentValue;
         wrapperEl.dataset.value = currentValue;
         valueEl.textContent = selectedOpt.textContent.trim();
+
+        if (persist) {
+            writeStoredValue(currentValue);
+        }
 
         options.forEach((opt, idx) => {
             const isSel = idx === activeIndex;
@@ -63,32 +116,27 @@ export function createCustomSelect(wrapperEl, triggerEl, valueEl, listboxEl) {
 
     options.forEach((opt, idx) => {
         opt.addEventListener("click", () => {
-            syncSelection(idx, false);
+            syncSelection(idx, false, true);
             closeMenu(true);
-            wrapperEl.dispatchEvent(
-                new CustomEvent("change", { detail: { value: currentValue } }),
-            );
+            emitChange(true);
         });
 
         opt.addEventListener("keydown", (e) => {
             if (e.key === "ArrowDown") {
                 e.preventDefault();
-                syncSelection((idx + 1) % options.length, true);
+                syncSelection((idx + 1) % options.length, true, false);
             } else if (e.key === "ArrowUp") {
                 e.preventDefault();
                 syncSelection(
                     (idx - 1 + options.length) % options.length,
                     true,
+                    false,
                 );
             } else if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                syncSelection(idx, false);
+                syncSelection(idx, false, true);
                 closeMenu(true);
-                wrapperEl.dispatchEvent(
-                    new CustomEvent("change", {
-                        detail: { value: currentValue },
-                    }),
-                );
+                emitChange(true);
             } else if (e.key === "Escape") {
                 e.preventDefault();
                 closeMenu(true);
@@ -102,7 +150,10 @@ export function createCustomSelect(wrapperEl, triggerEl, valueEl, listboxEl) {
         }
     });
 
-    syncSelection(activeIndex, false);
+    syncSelection(activeIndex, false, false);
+    if (typeof onChange === "function") {
+        onChange(currentValue);
+    }
 
     return {
         get value() {
@@ -113,7 +164,8 @@ export function createCustomSelect(wrapperEl, triggerEl, valueEl, listboxEl) {
                 (opt) => opt.dataset.value === nextVal,
             );
             if (idx !== -1) {
-                syncSelection(idx, false);
+                syncSelection(idx, false, true);
+                emitChange(true);
             }
         },
         set disabled(isDisabled) {
