@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile AI Studio</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #141923;
+      --surface-2: #1b2230;
+      --border: #283246;
+      --text: #eef2f7;
+      --muted: #93a1b5;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --neutral: #273042;
+      --neutral-hover: #334158;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #151d2b 0%, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-wrap p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    select, input[type="text"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2393a1b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center;
+      padding: 8px 34px 8px 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      padding: 9px 12px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    input[type="text"]::placeholder {
+      color: #67758b;
+    }
+
+    select:hover:not(:disabled), input[type="text"]:hover:not(:disabled) {
+      border-color: #3d4d6b;
+      background-color: #20293a;
+    }
+
+    select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea::placeholder {
+      color: #67758b;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #fff;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #22c55e 0%, var(--green) 100%);
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2bd468 0%, var(--green-hover) 100%);
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.36);
+    }
+
+    button.voice {
+      background: var(--surface-2);
+      border-color: #36445e;
+      color: var(--text);
+    }
+
+    button.voice:hover:not(:disabled) {
+      background: #242e42;
+      border-color: #4b5e80;
+    }
+
+    button.voice.rec {
+      background: linear-gradient(180deg, #ef4444 0%, var(--red) 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.36);
+    }
+
+    button.voice.rec:hover:not(:disabled) {
+      background: linear-gradient(180deg, #f87171 0%, var(--red-hover) 100%);
+    }
+
+    button.cancel, button.secondary, button.mini-btn {
+      background: var(--neutral);
+      border-color: #3b485e;
+      color: #e2e8f0;
+    }
+
+    button.cancel {
+      display: none;
+    }
+
+    button.cancel.visible {
+      display: inline-flex;
+    }
+
+    button.secondary {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    button.mini-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    button.mini-btn.send-mini {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    button.mini-btn.send-mini:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.28);
+    }
+
+    button.mini-btn.del-mini {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    button.mini-btn.del-mini:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.26);
+    }
+
+    button.cancel:hover:not(:disabled),
+    button.secondary:hover:not(:disabled),
+    button.mini-btn:hover:not(:disabled) {
+      background: var(--neutral-hover);
+      border-color: #546685;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .rec-indicator {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .rec-indicator.active {
+      display: flex;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ff453a;
+      box-shadow: 0 0 10px rgba(255, 69, 58, 0.85);
+      animation: pulse 1s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.45; }
+    }
+
+    .rec-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fca5a5;
+    }
+
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.45);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .bars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      margin-left: auto;
+    }
+
+    .bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%);
+      transition: height 75ms linear;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-spinner {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid rgba(100, 116, 139, 0.35);
+      border-top-color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .status-row.busy .status-spinner {
+      border-color: rgba(59, 130, 246, 0.25);
+      border-top-color: #60a5fa;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .status-row.busy #status {
+      color: #bfdbfe;
+      animation: statusPulse 1.6s ease-in-out infinite;
+    }
+
+    .status-row.error .status-spinner {
+      border-color: rgba(239, 68, 68, 0.25);
+      border-top-color: #ef4444;
+      animation: none;
+    }
+
+    .status-row.error #status {
+      color: #fca5a5;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.62; }
+    }
+
+    .outputs {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .accordion summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .accordion-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #60a5fa;
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chevron {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.18s ease;
+    }
+
+    .accordion[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .box-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #60a5fa;
+      margin-bottom: 6px;
+    }
+
+    .box-header .box-label {
+      margin-bottom: 0;
+    }
+
+    .prompt-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .prompts-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .prompt-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .prompt-text {
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .turn-card {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .turn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      padding-bottom: 2px;
+    }
+
+    .turn-lang {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(12, 15, 20, 0.45);
+    }
+
+    .msg.user {
+      border-left: 3px solid #3b82f6;
+    }
+
+    .msg.assistant {
+      border-left: 3px solid #22c55e;
+    }
+
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .msg-tag {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #93c5fd;
+    }
+
+    .msg-text {
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .msg-text p {
+      margin: 0 0 8px;
+    }
+
+    .msg-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-text ul, .msg-text ol {
+      margin: 4px 0 8px;
+      padding-left: 20px;
+    }
+
+    .msg-text ul:last-child, .msg-text ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-text li {
+      margin-bottom: 3px;
+    }
+
+    .msg-text strong {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .msg-text code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: #bfdbfe;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .streaming-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: #4ade80;
+      font-weight: 700;
+      animation: blinkCursor 0.8s steps(1, end) infinite;
+    }
+
+    @keyframes blinkCursor {
+      50% { opacity: 0; }
+    }
+
+    .empty-history {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .custom-player {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .player-btn {
+      padding: 7px 11px;
+      font-size: 13px;
+      border-radius: 9px;
+      background: var(--neutral);
+      border: 1px solid #3b485e;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .player-btn:hover:not(:disabled) {
+      background: var(--neutral-hover);
+      border-color: #546685;
+    }
+
+    .player-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #bfdbfe;
+    }
+
+    .player-track-wrap {
+      flex: 1;
+      min-width: 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .player-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(12, 15, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .player-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6 0%, #22c55e 100%);
+      pointer-events: none;
+    }
+
+    .player-time {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .player-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-decoration: none;
+      background: var(--neutral);
+      border: 1px solid #3b485e;
+      border-radius: 9px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .download-link:hover {
+      background: var(--neutral-hover);
+      border-color: #546685;
+    }
+
+    .download-link.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    @media (max-width: 520px) {
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      button.primary {
+        grid-column: 1 / -1;
+      }
+      button.cancel.visible {
+        grid-column: 1 / -1;
+      }
+      .prompt-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .prompt-actions {
+        justify-content: flex-end;
+      }
+      .custom-player {
+        flex-wrap: wrap;
+      }
+      .player-track-wrap {
+        order: 4;
+        flex-basis: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>Mobile AI Studio</h1>
+        <p>llama.cpp + whisper.cpp + Piper</p>
+      </div>
+      <span class="badge">Offline Local</span>
+    </div>
+
+    <div class="card">
+      <div class="top-bar">
+        <span class="field-label" for="langSelect">Language &amp; Voice</span>
+        <select id="langSelect" aria-label="Language">
+          <option value="en">English US (en)</option>
+          <option value="en_gb">English UK · Jenny (en_gb)</option>
+          <option value="en_gb_m">English UK · Northern Male (en_gb_m)</option>
+          <option value="fr">French (fr)</option>
+          <option value="el">Greek (el)</option>
+          <option value="es">Spanish (es)</option>
+          <option value="ru">Russian (ru)</option>
+        </select>
+      </div>
+
+      <textarea id="prompt" placeholder="Type a prompt or record your voice..."></textarea>
+
+      <div class="controls">
+        <button id="sendBtn" class="primary" type="button">
+          <span>&#9654;</span>
+          <span>Ask &amp; Speak</span>
+        </button>
+        <button id="recBtn" class="voice" type="button">
+          <span id="recIcon">&#127908;</span>
+          <span id="recLabel">Record Voice</span>
+        </button>
+        <button id="cancelBtn" class="cancel" type="button">
+          <span>&#10005;</span>
+          <span>Cancel</span>
+        </button>
+      </div>
+
+      <div id="recIndicator" class="rec-indicator" aria-live="polite">
+        <span class="dot"></span>
+        <span class="rec-text">Recording</span>
+        <span id="recTimer" class="timer">00:00</span>
+        <div id="bars" class="bars" aria-hidden="true">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </div>
+      </div>
+
+      <div id="statusRow" class="status-row">
+        <span class="status-spinner" aria-hidden="true"></span>
+        <span id="status">Idle</span>
+      </div>
+    </div>
+
+    <div class="outputs">
+      <details id="promptsAccordion" class="box accordion">
+        <summary>
+          <span class="accordion-title">
+            <span>Saved Prompts</span>
+            <span id="promptsCount" class="count-pill">0</span>
+          </span>
+          <span class="chevron" aria-hidden="true">&#9662;</span>
+        </summary>
+        <div class="accordion-body">
+          <div class="prompt-add-row">
+            <input id="newPromptInput" type="text" placeholder="New prompt (or leave empty to save current box)..." />
+            <button id="addPromptBtn" class="secondary" type="button">Save Prompt</button>
+          </div>
+          <div id="promptsList" class="prompts-list">
+            <div class="empty-history">No saved prompts yet.</div>
+          </div>
+        </div>
+      </details>
+
+      <div class="box">
+        <span class="box-label">Voice Reply</span>
+        <audio id="player" preload="auto"></audio>
+        <div class="custom-player" role="region" aria-label="Voice reply player">
+          <button id="playToggleBtn" class="player-btn" type="button" disabled aria-label="Play or pause">
+            &#9654;
+          </button>
+
+          <div class="player-track-wrap">
+            <div id="playerTrack" class="player-track" title="Seek">
+              <div id="playerFill" class="player-fill"></div>
+            </div>
+            <div class="player-time">
+              <span id="playerCurrent">00:00</span>
+              <span id="playerDuration">00:00</span>
+            </div>
+          </div>
+
+          <div class="player-actions">
+            <button id="muteBtn" class="player-btn" type="button" disabled title="Mute / Unmute" aria-label="Mute or unmute">
+              &#128266;
+            </button>
+            <a id="downloadAudioLink" class="download-link disabled" href="/audio.mp3" download="reply.mp3" title="Download MP3">
+              &#8681; MP3
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-header">
+          <span class="box-label">History</span>
+          <button id="clearHistoryBtn" class="mini-btn" type="button">Clear</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-history">No history yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sendBtn = document.getElementById("sendBtn");
+    const recBtn = document.getElementById("recBtn");
+    const recIcon = document.getElementById("recIcon");
+    const recLabel = document.getElementById("recLabel");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const addPromptBtn = document.getElementById("addPromptBtn");
+    const newPromptInputEl = document.getElementById("newPromptInput");
+    const promptsListEl = document.getElementById("promptsList");
+    const promptsCountEl = document.getElementById("promptsCount");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const langSelectEl = document.getElementById("langSelect");
+    const promptEl = document.getElementById("prompt");
+    const statusRowEl = document.getElementById("statusRow");
+    const statusEl = document.getElementById("status");
+    const historyListEl = document.getElementById("historyList");
+    const playerEl = document.getElementById("player");
+    const playToggleBtn = document.getElementById("playToggleBtn");
+    const playerTrackEl = document.getElementById("playerTrack");
+    const playerFillEl = document.getElementById("playerFill");
+    const playerCurrentEl = document.getElementById("playerCurrent");
+    const playerDurationEl = document.getElementById("playerDuration");
+    const muteBtn = document.getElementById("muteBtn");
+    const downloadAudioLinkEl = document.getElementById("downloadAudioLink");
+    const recIndicatorEl = document.getElementById("recIndicator");
+    const recTimerEl = document.getElementById("recTimer");
+    const barEls = Array.from(document.querySelectorAll("#bars .bar"));
+
+    let mediaRecorder = null;
+    let activeStream = null;
+    let chunks = [];
+    let isRecording = false;
+    let discardRecording = false;
+    let isBusy = false;
+    let timerInterval = null;
+    let levelRaf = null;
+    let audioCtx = null;
+    let recStartTime = 0;
+    let hasAudioSource = false;
+    let playerRaf = null;
+    let isScrubbing = false;
+
+    const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
+
+    function formatTurnTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return dateTimeFormatter.format(d);
+    }
+
+    function appendInlineFormatted(container, text) {
+      const tokenRegex = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
+      let lastIdx = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          container.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+        }
+        const tok = match[0];
+        if (tok.startsWith("`") && tok.endsWith("`")) {
+          const codeEl = document.createElement("code");
+          codeEl.textContent = tok.slice(1, -1);
+          container.appendChild(codeEl);
+        } else if (tok.startsWith("**") && tok.endsWith("**")) {
+          const strongEl = document.createElement("strong");
+          strongEl.textContent = tok.slice(2, -2);
+          container.appendChild(strongEl);
+        } else if (tok.startsWith("*") && tok.endsWith("*")) {
+          const emEl = document.createElement("em");
+          emEl.textContent = tok.slice(1, -1);
+          container.appendChild(emEl);
+        } else {
+          container.appendChild(document.createTextNode(tok));
+        }
+        lastIdx = match.index + tok.length;
+      }
+
+      if (lastIdx < text.length) {
+        container.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+    }
+
+    function renderFormattedText(targetEl, rawText, options = {}) {
+      const streaming = Boolean(options.streaming);
+      targetEl.innerHTML = "";
+      const text = String(rawText || "");
+      const lines = text.split("\n");
+
+      let i = 0;
+      let lastBlock = null;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        const ulMatch = line.match(/^\s*[-*+]\s+(.*)$/);
+        if (ulMatch) {
+          const ul = document.createElement("ul");
+          while (i < lines.length) {
+            const m = lines[i].match(/^\s*[-*+]\s+(.*)$/);
+            if (!m) break;
+            const li = document.createElement("li");
+            appendInlineFormatted(li, m[1]);
+            ul.appendChild(li);
+            lastBlock = li;
+            i++;
+          }
+          targetEl.appendChild(ul);
+          continue;
+        }
+
+        const olMatch = line.match(/^\s*\d+[.)]\s+(.*)$/);
+        if (olMatch) {
+          const ol = document.createElement("ol");
+          while (i < lines.length) {
+            const m = lines[i].match(/^\s*\d+[.)]\s+(.*)$/);
+            if (!m) break;
+            const li = document.createElement("li");
+            appendInlineFormatted(li, m[1]);
+            ol.appendChild(li);
+            lastBlock = li;
+            i++;
+          }
+          targetEl.appendChild(ol);
+          continue;
+        }
+
+        const p = document.createElement("p");
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^\s*[-*+]\s+/.test(lines[i]) &&
+          !/^\s*\d+[.)]\s+/.test(lines[i])
+        ) {
+          paraLines.push(lines[i]);
+          i++;
+        }
+        paraLines.forEach((pLine, idx) => {
+          if (idx > 0) p.appendChild(document.createElement("br"));
+          appendInlineFormatted(p, pLine);
+        });
+        targetEl.appendChild(p);
+        lastBlock = p;
+      }
+
+      if (streaming) {
+        const cursor = document.createElement("span");
+        cursor.className = "streaming-cursor";
+        cursor.textContent = "▍";
+        if (lastBlock) {
+          lastBlock.appendChild(cursor);
+        } else {
+          targetEl.appendChild(cursor);
+        }
+      }
+    }
+
+    function formatSec(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const total = Math.floor(sec);
+      const m = String(Math.floor(total / 60)).padStart(2, "0");
+      const s = String(total % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function getSeekableDuration() {
+      if (Number.isFinite(playerEl.duration) && playerEl.duration > 0) {
+        return playerEl.duration;
+      }
+      if (playerEl.seekable && playerEl.seekable.length > 0) {
+        const end = playerEl.seekable.end(playerEl.seekable.length - 1);
+        if (Number.isFinite(end) && end > 0) return end;
+      }
+      return 0;
+    }
+
+    function syncPlayerUi() {
+      const dur = getSeekableDuration();
+      const cur = Number.isFinite(playerEl.currentTime) ? playerEl.currentTime : 0;
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+
+      playerFillEl.style.width = `${pct}%`;
+      playerCurrentEl.textContent = formatSec(cur);
+      playerDurationEl.textContent = formatSec(dur);
+
+      const ready = hasAudioSource && Boolean(playerEl.getAttribute("src"));
+      playToggleBtn.disabled = !ready;
+      muteBtn.disabled = !ready;
+      downloadAudioLinkEl.classList.toggle("disabled", !ready);
+
+      playToggleBtn.innerHTML = playerEl.paused ? "&#9654;" : "&#10074;&#10074;";
+      playToggleBtn.classList.toggle("active", !playerEl.paused);
+
+      if (playerEl.muted) {
+        muteBtn.innerHTML = "&#128263;";
+        muteBtn.classList.add("active");
+      } else {
+        muteBtn.innerHTML = "&#128266;";
+        muteBtn.classList.remove("active");
+      }
+    }
+
+    function startPlayerProgressLoop() {
+      stopPlayerProgressLoop();
+      const step = () => {
+        syncPlayerUi();
+        if (!playerEl.paused && !playerEl.ended) {
+          playerRaf = requestAnimationFrame(step);
+        } else {
+          playerRaf = null;
+        }
+      };
+      playerRaf = requestAnimationFrame(step);
+    }
+
+    function stopPlayerProgressLoop() {
+      if (playerRaf) {
+        cancelAnimationFrame(playerRaf);
+        playerRaf = null;
+      }
+    }
+
+    function seekFromClientX(clientX) {
+      if (!hasAudioSource) return;
+      const dur = getSeekableDuration();
+      if (dur <= 0) return;
+      const rect = playerTrackEl.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      const targetTime = ratio * dur;
+      try {
+        playerEl.currentTime = targetTime;
+      } catch (_) {}
+      playerFillEl.style.width = `${ratio * 100}%`;
+      playerCurrentEl.textContent = formatSec(targetTime);
+    }
+
+    playToggleBtn.addEventListener("click", () => {
+      if (!hasAudioSource) return;
+      if (playerEl.paused) {
+        playerEl.play().catch(() => {});
+      } else {
+        playerEl.pause();
+      }
+    });
+
+    muteBtn.addEventListener("click", () => {
+      playerEl.muted = !playerEl.muted;
+      syncPlayerUi();
+    });
+
+    playerTrackEl.addEventListener("pointerdown", (e) => {
+      if (!hasAudioSource) return;
+      e.preventDefault();
+      isScrubbing = true;
+      playerTrackEl.setPointerCapture(e.pointerId);
+      seekFromClientX(e.clientX);
+    });
+
+    playerTrackEl.addEventListener("pointermove", (e) => {
+      if (!isScrubbing) return;
+      seekFromClientX(e.clientX);
+    });
+
+    playerTrackEl.addEventListener("pointerup", (e) => {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      seekFromClientX(e.clientX);
+      try { playerTrackEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      syncPlayerUi();
+    });
+
+    playerTrackEl.addEventListener("pointercancel", () => {
+      isScrubbing = false;
+      syncPlayerUi();
+    });
+
+    playerEl.addEventListener("loadedmetadata", syncPlayerUi);
+    playerEl.addEventListener("durationchange", syncPlayerUi);
+    playerEl.addEventListener("canplay", syncPlayerUi);
+    playerEl.addEventListener("timeupdate", () => {
+      if (!isScrubbing) syncPlayerUi();
+    });
+    playerEl.addEventListener("play", () => {
+      syncPlayerUi();
+      startPlayerProgressLoop();
+    });
+    playerEl.addEventListener("pause", () => {
+      stopPlayerProgressLoop();
+      syncPlayerUi();
+    });
+    playerEl.addEventListener("ended", () => {
+      stopPlayerProgressLoop();
+      playerEl.currentTime = 0;
+      syncPlayerUi();
+    });
+
+    function renderPrompts(items) {
+      const list = Array.isArray(items) ? items : [];
+      promptsCountEl.textContent = String(list.length);
+      promptsListEl.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-history";
+        empty.textContent = "No saved prompts yet.";
+        promptsListEl.appendChild(empty);
+        return;
+      }
+
+      list.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "prompt-item";
+
+        const textEl = document.createElement("div");
+        textEl.className = "prompt-text";
+        textEl.textContent = item.text;
+
+        const actions = document.createElement("div");
+        actions.className = "prompt-actions";
+
+        const sendItemBtn = document.createElement("button");
+        sendItemBtn.type = "button";
+        sendItemBtn.className = "mini-btn send-mini";
+        sendItemBtn.textContent = "Send";
+        sendItemBtn.disabled = isBusy;
+        sendItemBtn.addEventListener("click", () => {
+          promptEl.value = item.text;
+          askPrompt(item.text);
+        });
+
+        const loadItemBtn = document.createElement("button");
+        loadItemBtn.type = "button";
+        loadItemBtn.className = "mini-btn";
+        loadItemBtn.textContent = "Load";
+        loadItemBtn.disabled = isBusy;
+        loadItemBtn.addEventListener("click", () => {
+          promptEl.value = item.text;
+          promptEl.focus();
+        });
+
+        const delItemBtn = document.createElement("button");
+        delItemBtn.type = "button";
+        delItemBtn.className = "mini-btn del-mini";
+        delItemBtn.textContent = "Delete";
+        delItemBtn.disabled = isBusy;
+        delItemBtn.addEventListener("click", () => deleteSavedPrompt(item.id));
+
+        actions.appendChild(sendItemBtn);
+        actions.appendChild(loadItemBtn);
+        actions.appendChild(delItemBtn);
+
+        row.appendChild(textEl);
+        row.appendChild(actions);
+        promptsListEl.appendChild(row);
+      });
+    }
+
+    async function loadPrompts() {
+      try {
+        const res = await fetch("/api/prompts");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderPrompts(data.prompts || []);
+      } catch (_) {}
+    }
+
+    async function addSavedPrompt() {
+      const candidate = (newPromptInputEl.value || promptEl.value || "").trim();
+      if (!candidate) return;
+      try {
+        const res = await fetch("/api/prompts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: candidate })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to save prompt");
+        newPromptInputEl.value = "";
+        renderPrompts(data.prompts || []);
+        setStatus("Prompt saved.", "idle");
+      } catch (e) {
+        setStatus("Error: " + e.message, "error");
+      }
+    }
+
+    async function deleteSavedPrompt(id) {
+      try {
+        const res = await fetch("/api/prompts/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to delete prompt");
+        renderPrompts(data.prompts || []);
+        setStatus("Prompt deleted.", "idle");
+      } catch (e) {
+        setStatus("Error: " + e.message, "error");
+      }
+    }
+
+    function createTurnCard(pair, options = {}) {
+      const streaming = Boolean(options.streaming);
+      const turn = document.createElement("div");
+      turn.className = "turn-card";
+
+      const turnHeader = document.createElement("div");
+      turnHeader.className = "turn-header";
+
+      const turnLang = document.createElement("span");
+      turnLang.className = "turn-lang";
+      turnLang.textContent = pair.lang || "";
+
+      const turnTime = document.createElement("span");
+      turnTime.textContent = formatTurnTime(pair.ts);
+
+      if (turnLang.textContent) turnHeader.appendChild(turnLang);
+      if (turnTime.textContent) turnHeader.appendChild(turnTime);
+      if (turnHeader.childNodes.length > 0) {
+        turn.appendChild(turnHeader);
+      }
+
+      const userMsg = document.createElement("div");
+      userMsg.className = "msg user";
+      const userMeta = document.createElement("div");
+      userMeta.className = "msg-meta";
+      userMeta.appendChild(document.createTextNode("You"));
+      if (pair.source === "voice") {
+        const tag = document.createElement("span");
+        tag.className = "msg-tag";
+        tag.textContent = "(voice)";
+        userMeta.appendChild(tag);
+      }
+      const userText = document.createElement("div");
+      userText.className = "msg-text";
+      userText.textContent = pair.user || "";
+      userMsg.appendChild(userMeta);
+      userMsg.appendChild(userText);
+
+      const aiMsg = document.createElement("div");
+      aiMsg.className = "msg assistant";
+      const aiMeta = document.createElement("div");
+      aiMeta.className = "msg-meta";
+      aiMeta.textContent = "AI Reply";
+      const aiText = document.createElement("div");
+      aiText.className = "msg-text";
+
+      let buffer = String(pair.assistant || "");
+      renderFormattedText(aiText, buffer, { streaming });
+
+      const aiController = {
+        el: aiText,
+        append(chunk) {
+          buffer += chunk;
+          renderFormattedText(aiText, buffer, { streaming: true });
+        },
+        setFinal(finalText, keepStreaming = false) {
+          if (typeof finalText === "string" && finalText) {
+            buffer = finalText;
+          }
+          renderFormattedText(aiText, buffer, { streaming: keepStreaming });
+        },
+        getText() {
+          return buffer;
+        }
+      };
+
+      aiMsg.appendChild(aiMeta);
+      aiMsg.appendChild(aiText);
+
+      turn.appendChild(userMsg);
+      turn.appendChild(aiMsg);
+
+      return { turn, ai: aiController };
+    }
+
+    function renderHistory(pairs) {
+      historyListEl.innerHTML = "";
+      if (!Array.isArray(pairs) || pairs.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-history";
+        empty.textContent = "No history yet.";
+        historyListEl.appendChild(empty);
+        return;
+      }
+
+      const newestFirst = pairs.slice().reverse();
+      newestFirst.forEach((pair) => {
+        const { turn } = createTurnCard(pair);
+        historyListEl.appendChild(turn);
+      });
+    }
+
+    function insertStreamingTurn(userPrompt, lang, source = "text") {
+      const emptyEl = historyListEl.querySelector(".empty-history");
+      if (emptyEl) emptyEl.remove();
+
+      const { turn, ai } = createTurnCard(
+        {
+          lang,
+          source,
+          ts: new Date().toISOString(),
+          user: userPrompt,
+          assistant: ""
+        },
+        { streaming: true }
+      );
+      historyListEl.prepend(turn);
+      return { turn, ai };
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch("/api/history");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderHistory(data.history || []);
+      } catch (_) {}
+    }
+
+    function setStatus(text, mode = "idle") {
+      statusEl.textContent = text;
+      statusRowEl.classList.remove("busy", "error");
+      if (mode === "busy") statusRowEl.classList.add("busy");
+      if (mode === "error") statusRowEl.classList.add("error");
+    }
+
+    function setRecButtonState(recording) {
+      if (recording) {
+        recBtn.classList.add("rec");
+        recIcon.innerHTML = "&#9724;";
+        recLabel.textContent = "Stop Recording";
+      } else {
+        recBtn.classList.remove("rec");
+        recIcon.innerHTML = "&#127908;";
+        recLabel.textContent = "Record Voice";
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startRecordingUi(stream) {
+      recStartTime = Date.now();
+      recTimerEl.textContent = "00:00";
+      recIndicatorEl.classList.add("active");
+      cancelBtn.classList.add("visible");
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - recStartTime) / 1000);
+        recTimerEl.textContent = formatTime(elapsed);
+      }, 250);
+
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextCtor) {
+        try {
+          audioCtx = new AudioContextCtor();
+          const source = audioCtx.createMediaStreamSource(stream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+
+          const tick = () => {
+            if (!isRecording) return;
+            analyser.getByteFrequencyData(data);
+            barEls.forEach((bar, idx) => {
+              const val = data[idx * 2] || 0;
+              const h = Math.max(6, Math.min(24, Math.round((val / 255) * 24)));
+              bar.style.height = `${h}px`;
+            });
+            levelRaf = requestAnimationFrame(tick);
+          };
+          levelRaf = requestAnimationFrame(tick);
+        } catch (_) {
+          let phase = 0;
+          const fallbackTick = () => {
+            if (!isRecording) return;
+            phase += 0.25;
+            barEls.forEach((bar, idx) => {
+              const h = 6 + Math.round(Math.abs(Math.sin(phase + idx * 0.6)) * 16);
+              bar.style.height = `${h}px`;
+            });
+            levelRaf = requestAnimationFrame(fallbackTick);
+          };
+          levelRaf = requestAnimationFrame(fallbackTick);
+        }
+      }
+    }
+
+    function stopRecordingUi() {
+      recIndicatorEl.classList.remove("active");
+      cancelBtn.classList.remove("visible");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (levelRaf) {
+        cancelAnimationFrame(levelRaf);
+        levelRaf = null;
+      }
+      barEls.forEach((bar) => {
+        bar.style.height = "6px";
+      });
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+    }
+
+    function releaseStream() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+    }
+
+    function setBusy(busy) {
+      isBusy = busy;
+      sendBtn.disabled = busy;
+      recBtn.disabled = busy && !isRecording;
+      langSelectEl.disabled = busy;
+      clearHistoryBtn.disabled = busy;
+      addPromptBtn.disabled = busy;
+      newPromptInputEl.disabled = busy;
+      promptsListEl.querySelectorAll("button").forEach((b) => {
+        b.disabled = busy;
+      });
+    }
+
+    async function playReplyAudio(audioUrl) {
+      stopPlayerProgressLoop();
+      const stamp = Date.now();
+      playerEl.currentTime = 0;
+      playerFillEl.style.width = "0%";
+      playerCurrentEl.textContent = "00:00";
+      playerEl.src = `${audioUrl}?t=${stamp}`;
+      downloadAudioLinkEl.href = `${audioUrl}?download=${stamp}`;
+      hasAudioSource = true;
+      playerEl.load();
+      syncPlayerUi();
+
+      await playerEl.play().catch(() => {
+        setStatus("Ready — press Play on the voice player below.", "idle");
+      });
+      syncPlayerUi();
+      if (!playerEl.paused) {
+        startPlayerProgressLoop();
+      }
+    }
+
+    async function consumeNdjsonStream(res, onEvent) {
+      if (!res.ok || !res.body) {
+        let errMsg = "Server error " + res.status;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.error) errMsg = errJson.error;
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let lineBuffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        lineBuffer += decoder.decode(value, { stream: true });
+        const lines = lineBuffer.split("\n");
+        lineBuffer = lines.pop() || "";
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          onEvent(JSON.parse(trimmed));
+        }
+      }
+
+      if (lineBuffer.trim()) {
+        onEvent(JSON.parse(lineBuffer.trim()));
+      }
+    }
+
+    async function askPrompt(rawPrompt) {
+      const prompt = String(rawPrompt || "").trim();
+      if (!prompt) return;
+
+      const lang = langSelectEl.value;
+      setBusy(true);
+      setStatus("Connecting to llama.cpp...", "busy");
+
+      const { turn, ai } = insertStreamingTurn(prompt, lang, "text");
+      let finalAudioUrl = "";
+      let finalHistory = null;
+
+      try {
+        const res = await fetch("/api/ask-stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, lang })
+        });
+
+        await consumeNdjsonStream(res, (evt) => {
+          if (!evt || typeof evt !== "object") return;
+          if (evt.type === "stage" && evt.label) {
+            setStatus(evt.label, "busy");
+          } else if (evt.type === "delta" && typeof evt.text === "string") {
+            setStatus("llama.cpp: streaming response...", "busy");
+            ai.append(evt.text);
+          } else if (evt.type === "tts_start") {
+            ai.setFinal(evt.reply, false);
+            setStatus(evt.label || "Piper: synthesizing voice...", "busy");
+          } else if (evt.type === "done") {
+            ai.setFinal(evt.reply, false);
+            finalAudioUrl = evt.audioUrl || "";
+            if (Array.isArray(evt.history)) {
+              finalHistory = evt.history;
+            }
+          } else if (evt.type === "error") {
+            throw new Error(evt.error || "Stream error");
+          }
+        });
+
+        if (finalHistory) {
+          renderHistory(finalHistory);
+        } else {
+          await loadHistory();
+        }
+
+        if (finalAudioUrl) {
+          setStatus("Playing synthesized audio...", "busy");
+          await playReplyAudio(finalAudioUrl);
+          if (!statusEl.textContent.startsWith("Ready")) {
+            setStatus("Done.", "idle");
+          }
+        } else {
+          setStatus("Done.", "idle");
+        }
+      } catch (e) {
+        ai.setFinal(undefined, false);
+        if (!ai.getText()) {
+          turn.remove();
+          await loadHistory();
+        }
+        setStatus("Error: " + e.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    addPromptBtn.addEventListener("click", addSavedPrompt);
+    newPromptInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addSavedPrompt();
+      }
+    });
+
+    clearHistoryBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/history/clear", { method: "POST" });
+        if (res.ok) {
+          renderHistory([]);
+          setStatus("History cleared.", "idle");
+        }
+      } catch (e) {
+        setStatus("Error: " + e.message, "error");
+      }
+    });
+
+    sendBtn.addEventListener("click", () => {
+      askPrompt(promptEl.value);
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      if (!isRecording) return;
+      discardRecording = true;
+      isRecording = false;
+      chunks = [];
+      setRecButtonState(false);
+      stopRecordingUi();
+
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (_) {}
+      }
+      releaseStream();
+      mediaRecorder = null;
+      setBusy(false);
+      setStatus("Recording cancelled.", "idle");
+    });
+
+    recBtn.addEventListener("click", async () => {
+      if (!isRecording) {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Microphone API unavailable in this browser context");
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          activeStream = stream;
+          discardRecording = false;
+          chunks = [];
+          const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? "audio/webm;codecs=opus"
+            : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (!discardRecording && e.data && e.data.size > 0) {
+              chunks.push(e.data);
+            }
+          };
+          mediaRecorder.onstop = async () => {
+            const wasCancelled = discardRecording;
+            const recordedChunks = chunks;
+            const mime = mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : "audio/webm";
+            chunks = [];
+            mediaRecorder = null;
+            releaseStream();
+            stopRecordingUi();
+
+            if (wasCancelled) {
+              discardRecording = false;
+              setBusy(false);
+              setStatus("Recording cancelled.", "idle");
+              return;
+            }
+
+            const blob = new Blob(recordedChunks, { type: mime });
+            await sendVoiceBlob(blob);
+          };
+
+          mediaRecorder.start();
+          isRecording = true;
+          setRecButtonState(true);
+          setBusy(true);
+          recBtn.disabled = false;
+          setStatus("Recording in progress... Speak, stop, or cancel.", "busy");
+          startRecordingUi(stream);
+        } catch (e) {
+          discardRecording = false;
+          isRecording = false;
+          releaseStream();
+          stopRecordingUi();
+          setRecButtonState(false);
+          setBusy(false);
+          setStatus("Microphone error: " + e.message, "error");
+        }
+      } else {
+        isRecording = false;
+        setRecButtonState(false);
+        recBtn.disabled = true;
+        stopRecordingUi();
+        setStatus("whisper.cpp: transcribing audio...", "busy");
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+    });
+
+    async function sendVoiceBlob(blob) {
+      setBusy(true);
+      setStatus("Uploading audio to whisper.cpp...", "busy");
+
+      let streamTurn = null;
+      let finalAudioUrl = "";
+      let finalHistory = null;
+
+      try {
+        const arrayBuf = await blob.arrayBuffer();
+        const res = await fetch("/api/voice", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "X-Audio-Mime": blob.type || "audio/webm",
+            "X-Lang": langSelectEl.value
+          },
+          body: arrayBuf
+        });
+
+        await consumeNdjsonStream(res, (evt) => {
+          if (!evt || typeof evt !== "object") return;
+          if (evt.type === "stage" && evt.label) {
+            setStatus(evt.label, "busy");
+          } else if (evt.type === "transcribed") {
+            const spokenInput = evt.transcript || "(empty)";
+            const lang = evt.lang || langSelectEl.value;
+            if (evt.transcript) {
+              promptEl.value = evt.transcript;
+            }
+            streamTurn = insertStreamingTurn(spokenInput, lang, "voice");
+          } else if (evt.type === "delta" && typeof evt.text === "string") {
+            setStatus("llama.cpp: streaming response...", "busy");
+            if (streamTurn && streamTurn.ai) {
+              streamTurn.ai.append(evt.text);
+            }
+          } else if (evt.type === "tts_start") {
+            if (streamTurn && streamTurn.ai) {
+              streamTurn.ai.setFinal(evt.reply, false);
+            }
+            setStatus(evt.label || "Piper: synthesizing voice...", "busy");
+          } else if (evt.type === "done") {
+            if (streamTurn && streamTurn.ai) {
+              streamTurn.ai.setFinal(evt.reply, false);
+            }
+            finalAudioUrl = evt.audioUrl || "";
+            if (Array.isArray(evt.history)) {
+              finalHistory = evt.history;
+            }
+          } else if (evt.type === "error") {
+            throw new Error(evt.error || "Voice pipeline error");
+          }
+        });
+
+        if (finalHistory) {
+          renderHistory(finalHistory);
+        } else {
+          await loadHistory();
+        }
+
+        if (finalAudioUrl) {
+          setStatus("Playing synthesized audio...", "busy");
+          await playReplyAudio(finalAudioUrl);
+          if (!statusEl.textContent.startsWith("Ready")) {
+            setStatus("Done.", "idle");
+          }
+        } else {
+          setStatus("Done.", "idle");
+        }
+      } catch (e) {
+        if (streamTurn && streamTurn.ai) {
+          streamTurn.ai.setFinal(undefined, false);
+          if (!streamTurn.ai.getText() && streamTurn.turn) {
+            streamTurn.turn.remove();
+            await loadHistory();
+          }
+        }
+        setStatus("Error: " + e.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    syncPlayerUi();
+    loadPrompts();
+    loadHistory();
+  </script>
+</body>
+</html>

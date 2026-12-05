@@ -1,0 +1,24 @@
+# Local runtime data & personal history
+history.json
+prompts.json
+
+# Backups & temporary files
+*.bak
+*.tmp
+*.log
+*.wav
+*.mp3
+*.raw
+.DS_Store
+
+# Heavy ML models & binary artifacts (if placed locally)
+*.gguf
+*.bin
+*.onnx
+*.onnx.json
+*.tar.gz
+*.zip
+
+# Node / environment
+node_modules/
+.env
