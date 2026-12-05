@@ -5,7 +5,11 @@ export function createCustomSelect(
     listboxEl,
     optionsConfig = {},
 ) {
-    const { storageKey = null, allowedValues = null } = optionsConfig;
+    const {
+        storageKey = null,
+        allowedValues = null,
+        onChange = null,
+    } = optionsConfig;
     const options = Array.from(listboxEl.querySelectorAll('[role="option"]'));
 
     function readStoredValue() {
@@ -41,6 +45,18 @@ export function createCustomSelect(
         0,
         options.findIndex((opt) => opt.dataset.value === currentValue),
     );
+
+    function emitChange(persist = false) {
+        if (persist) {
+            writeStoredValue(currentValue);
+        }
+        if (typeof onChange === "function") {
+            onChange(currentValue);
+        }
+        wrapperEl.dispatchEvent(
+            new CustomEvent("change", { detail: { value: currentValue } }),
+        );
+    }
 
     function syncSelection(index, focusOption = false, persist = false) {
         if (!options.length) return;
@@ -102,9 +118,7 @@ export function createCustomSelect(
         opt.addEventListener("click", () => {
             syncSelection(idx, false, true);
             closeMenu(true);
-            wrapperEl.dispatchEvent(
-                new CustomEvent("change", { detail: { value: currentValue } }),
-            );
+            emitChange(true);
         });
 
         opt.addEventListener("keydown", (e) => {
@@ -122,11 +136,7 @@ export function createCustomSelect(
                 e.preventDefault();
                 syncSelection(idx, false, true);
                 closeMenu(true);
-                wrapperEl.dispatchEvent(
-                    new CustomEvent("change", {
-                        detail: { value: currentValue },
-                    }),
-                );
+                emitChange(true);
             } else if (e.key === "Escape") {
                 e.preventDefault();
                 closeMenu(true);
@@ -141,6 +151,9 @@ export function createCustomSelect(
     });
 
     syncSelection(activeIndex, false, false);
+    if (typeof onChange === "function") {
+        onChange(currentValue);
+    }
 
     return {
         get value() {
@@ -152,6 +165,7 @@ export function createCustomSelect(
             );
             if (idx !== -1) {
                 syncSelection(idx, false, true);
+                emitChange(true);
             }
         },
         set disabled(isDisabled) {
