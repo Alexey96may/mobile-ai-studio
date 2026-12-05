@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Mobile AI Studio</title>
+        <link rel="stylesheet" href="/styles.css" />
+    </head>
+    <body>
+        <main class="app" aria-label="Mobile AI Studio">
+            <header class="header">
+                <div class="title-wrap">
+                    <h1>Mobile AI Studio</h1>
+                    <p>llama.cpp + whisper.cpp + Piper</p>
+                </div>
+                <span
+                    class="badge"
+                    role="status"
+                    aria-label="Mode: Offline Local"
+                    >Offline Local</span
+                >
+            </header>
+
+            <section class="card" aria-label="Prompt and voice input">
+                <div class="top-bar">
+                    <span id="langLabel" class="field-label"
+                        >Language &amp; Voice</span
+                    >
+
+                    <div
+                        id="langSelectWrapper"
+                        class="custom-select"
+                        data-value="en"
+                    >
+                        <button
+                            id="langSelect"
+                            class="custom-select-trigger"
+                            type="button"
+                            role="combobox"
+                            aria-labelledby="langLabel"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                            aria-controls="langListbox"
+                        >
+                            <span
+                                id="langSelectValue"
+                                class="custom-select-value"
+                                >English US (en)</span
+                            >
+                            <span class="custom-select-arrow" aria-hidden="true"
+                                >&#9662;</span
+                            >
+                        </button>
+
+                        <ul
+                            id="langListbox"
+                            class="custom-select-menu"
+                            role="listbox"
+                            aria-labelledby="langLabel"
+                            tabindex="-1"
+                            hidden
+                        >
+                            <li
+                                class="custom-select-option is-selected"
+                                role="option"
+                                data-value="en"
+                                aria-selected="true"
+                                tabindex="-1"
+                            >
+                                English US (en)
+                            </li>
+                            <li
+                                class="custom-select-option"
+                                role="option"
+                                data-value="en_gb"
+                                aria-selected="false"
+                                tabindex="-1"
+                            >
+                                English UK (Jenny)
+                            </li>
+                            <li
+                                class="custom-select-option"
+                                role="option"
+                                data-value="en_gb_m"
+                                aria-selected="false"
+                                tabindex="-1"
+                            >
+                                English UK (northern)
+                            </li>
+                            <li
+                                class="custom-select-option"
+                                role="option"
+                                data-value="fr"
+                                aria-selected="false"
+                                tabindex="-1"
+                            >
+                                French (fr)
+                            </li>
+                            <li
+                                class="custom-select-option"
+                                role="option"
+                                data-value="el"
+                                aria-selected="false"
+                                tabindex="-1"
+                            >
+                                Greek (el)
+                            </li>
+                            <li
+                                class="custom-select-option"
+                                role="option"
+                                data-value="es"
+                                aria-selected="false"
+                                tabindex="-1"
+                            >
+                                Spanish (es)
+                            </li>
+                            <li
+                                class="custom-select-option"
+                                role="option"
+                                data-value="ru"
+                                aria-selected="false"
+                                tabindex="-1"
+                            >
+                                Russian (ru)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <label for="prompt" class="sr-only">Prompt text</label>
+                <textarea
+                    id="prompt"
+                    placeholder="Type a prompt or record your voice..."
+                ></textarea>
+
+                <div class="controls" role="group" aria-label="Actions">
+                    <button id="sendBtn" class="primary" type="button">
+                        <span aria-hidden="true">&#9654;</span>
+                        <span>Ask &amp; Speak</span>
+                    </button>
+
+                    <div class="controls__voice">
+                        <button
+                            id="cancelBtn"
+                            class="cancel"
+                            type="button"
+                            aria-label="Cancel recording"
+                        >
+                            <span aria-hidden="true">&#10005;</span>
+                            <span>Cancel</span>
+                        </button>
+                        <button
+                            id="recBtn"
+                            class="voice"
+                            type="button"
+                            aria-pressed="false"
+                        >
+                            <span id="recIcon" aria-hidden="true"
+                                >&#127908;</span
+                            >
+                            <span id="recLabel">Record Voice</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    id="recIndicator"
+                    class="rec-indicator"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                >
+                    <span class="dot" aria-hidden="true"></span>
+                    <span class="rec-text">Recording</span>
+                    <time id="recTimer" class="timer" datetime="PT0S"
+                        >00:00</time
+                    >
+                    <div id="bars" class="bars" aria-hidden="true">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </div>
+
+                <div
+                    id="statusRow"
+                    class="status-row"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                >
+                    <span class="status-spinner" aria-hidden="true"></span>
+                    <span id="status">Idle</span>
+                </div>
+            </section>
+
+            <div class="outputs">
+                <section aria-label="Saved prompts">
+                    <details id="promptsAccordion" class="box accordion">
+                        <summary aria-controls="promptsPanel">
+                            <span class="accordion-title">
+                                <span>Saved Prompts</span>
+                                <span
+                                    id="promptsCount"
+                                    class="count-pill"
+                                    aria-label="Saved prompts count"
+                                    >0</span
+                                >
+                            </span>
+                            <span class="chevron" aria-hidden="true"
+                                >&#9662;</span
+                            >
+                        </summary>
+                        <div id="promptsPanel" class="accordion-body">
+                            <div class="prompt-add-row">
+                                <label for="newPromptInput" class="sr-only"
+                                    >New prompt text</label
+                                >
+                                <input
+                                    id="newPromptInput"
+                                    type="text"
+                                    placeholder="New prompt (or leave empty to save current box)..."
+                                />
+                                <button
+                                    id="addPromptBtn"
+                                    class="secondary"
+                                    type="button"
+                                >
+                                    Save Prompt
+                                </button>
+                            </div>
+                            <div
+                                id="promptsList"
+                                class="prompts-list"
+                                role="list"
+                                aria-label="Saved prompts list"
+                                aria-live="polite"
+                            >
+                                <div class="empty-history" role="listitem">
+                                    No saved prompts yet.
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </section>
+
+                <section class="box" aria-label="Voice reply">
+                    <span id="voiceReplyLabel" class="box-label"
+                        >Voice Reply</span
+                    >
+                    <audio id="player" preload="auto"></audio>
+                    <div
+                        class="custom-player"
+                        role="region"
+                        aria-labelledby="voiceReplyLabel"
+                    >
+                        <button
+                            id="playToggleBtn"
+                            class="player-btn"
+                            type="button"
+                            disabled
+                            aria-label="Play or pause"
+                            aria-pressed="false"
+                        >
+                            &#9654;
+                        </button>
+
+                        <div class="player-track-wrap">
+                            <div
+                                id="playerTrack"
+                                class="player-track"
+                                role="slider"
+                                tabindex="0"
+                                aria-label="Playback position"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="0"
+                                aria-disabled="true"
+                            >
+                                <div id="playerFill" class="player-fill"></div>
+                            </div>
+                            <div class="player-time">
+                                <time id="playerCurrent" datetime="PT0S"
+                                    >00:00</time
+                                >
+                                <time id="playerDuration" datetime="PT0S"
+                                    >00:00</time
+                                >
+                            </div>
+                        </div>
+
+                        <div class="player-actions">
+                            <button
+                                id="muteBtn"
+                                class="player-btn"
+                                type="button"
+                                disabled
+                                aria-label="Mute or unmute"
+                                aria-pressed="false"
+                            >
+                                &#128266;
+                            </button>
+                            <a
+                                id="downloadAudioLink"
+                                class="download-link disabled"
+                                href="/audio.mp3"
+                                download="reply.mp3"
+                                aria-label="Download MP3"
+                                aria-disabled="true"
+                            >
+                                &#8681; MP3
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="box" aria-label="Conversation history">
+                    <div class="box-header">
+                        <span id="historyLabel" class="box-label">History</span>
+                        <button
+                            id="clearHistoryBtn"
+                            class="mini-btn"
+                            type="button"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    <div
+                        id="historyList"
+                        class="history-list"
+                        role="feed"
+                        aria-labelledby="historyLabel"
+                        aria-live="polite"
+                    >
+                        <div class="empty-history">No history yet.</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <script type="module" src="/js/app.js"></script>
+    </body>
+</html>
