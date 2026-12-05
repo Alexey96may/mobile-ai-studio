@@ -1,3 +1,5 @@
+![MOBILE-AI-STUDIO — Offline Local Voice AI](docs/studio-logo.png)
+
 # Mobile AI Studio
 
 **Offline Local Voice & Text AI Assistant for Android (Termux)**
