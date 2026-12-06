@@ -23,7 +23,8 @@ function fillFormFromSettings() {
     } else if (settingsLangSelectWrapper) {
         settingsLangSelectWrapper.dataset.value = lang;
         if (settingsLangSelectValue) {
-            settingsLangSelectValue.textContent = lang === "en" ? "English" : lang;
+            settingsLangSelectValue.textContent =
+                lang === "en" ? "English" : lang;
         }
     }
     if (settingsTtsToggle) {
@@ -33,9 +34,12 @@ function fillFormFromSettings() {
 
 function collectFormSettings() {
     const lang =
-        settingsLangSelectInstance && typeof settingsLangSelectInstance.value === "string"
+        settingsLangSelectInstance &&
+        typeof settingsLangSelectInstance.value === "string"
             ? settingsLangSelectInstance.value
-            : (settingsLangSelectWrapper && settingsLangSelectWrapper.dataset.value) || "en";
+            : (settingsLangSelectWrapper &&
+                  settingsLangSelectWrapper.dataset.value) ||
+              "en";
     const ttsEnabled = settingsTtsToggle ? settingsTtsToggle.checked : true;
     return { uiLanguage: lang, ttsEnabled };
 }
@@ -152,4 +156,5 @@ export function initSettingsUI() {
     settingsModal.addEventListener("keydown", handleKeydown);
 
     loadSettings();
+    fillFormFromSettings();
 }
