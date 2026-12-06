@@ -7,6 +7,7 @@ import {
     newPromptInputEl,
     promptsListEl,
 } from "./dom.js";
+import { get, set, saveSettings } from "./settings.js";
 
 const LANG_STORAGE_KEY = "mobile_ai_studio.lang";
 
@@ -15,6 +16,7 @@ export const uiState = {
     discardRecording: false,
     isBusy: false,
     lang: "",
+    ttsEnabled: true,
 };
 
 export function loadSavedLang(allowedValues = null, fallback = "") {
@@ -38,6 +40,18 @@ export function saveLang(lang) {
     } catch {
         // Ignore storage errors (private mode / quota exceeded)
     }
+}
+
+export function loadTtsEnabled() {
+    const value = get("ttsEnabled");
+    uiState.ttsEnabled = typeof value === "boolean" ? value : true;
+    return uiState.ttsEnabled;
+}
+
+export function saveTtsEnabled(enabled) {
+    uiState.ttsEnabled = Boolean(enabled);
+    set("ttsEnabled", uiState.ttsEnabled);
+    saveSettings();
 }
 
 export function setBusy(busy) {
