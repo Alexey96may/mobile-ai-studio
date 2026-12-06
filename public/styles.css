@@ -1103,7 +1103,11 @@ button:disabled {
 
 /* ---- Settings sections ---- */
 .settings-section {
-    margin-bottom: 20px;
+    margin-bottom: 14px;
+    padding: 16px 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
 .settings-section:last-child {
