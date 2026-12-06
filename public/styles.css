@@ -54,7 +54,8 @@ body {
     gap: 12px;
 }
 
-body.modal-open {
+body.modal-open,
+html.modal-open {
     overflow: hidden;
 }
 

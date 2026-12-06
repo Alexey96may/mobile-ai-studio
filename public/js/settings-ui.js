@@ -61,6 +61,9 @@ function closeSettings() {
     if (settingsModal) {
         settingsModal.hidden = true;
     }
+    if (document.documentElement) {
+        document.documentElement.classList.remove("modal-open");
+    }
     if (document.body) {
         document.body.classList.remove("modal-open");
     }
@@ -76,6 +79,9 @@ function openSettings() {
     settingsModal.hidden = false;
     isOpen = true;
     settingsBtn.setAttribute("aria-expanded", "true");
+    if (document.documentElement) {
+        document.documentElement.classList.add("modal-open");
+    }
     if (document.body) {
         document.body.classList.add("modal-open");
     }
@@ -138,6 +144,10 @@ export function initSettingsUI() {
     settingsCloseBtn.addEventListener("click", closeSettings);
     settingsSaveBtn.addEventListener("click", saveAndClose);
     settingsCancelBtn.addEventListener("click", closeSettings);
+    settingsTtsToggle.addEventListener("change", () => {
+        set("ttsEnabled", settingsTtsToggle.checked);
+        saveSettings();
+    });
     settingsModal.addEventListener("click", handleBackdropClick);
     settingsModal.addEventListener("keydown", handleKeydown);
 
