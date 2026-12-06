@@ -47,6 +47,16 @@ body {
     margin-bottom: 18px;
 }
 
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
 .title-wrap h1 {
     margin: 0;
     font-size: 22px;

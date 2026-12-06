@@ -17,6 +17,12 @@ export const settingsModal = document.getElementById("settingsModal");
 export const settingsCloseBtn = document.getElementById("settingsCloseBtn");
 export const settingsSaveBtn = document.getElementById("settingsSaveBtn");
 export const settingsCancelBtn = document.getElementById("settingsCancelBtn");
+export const settingsLangSelectWrapper = document.getElementById(
+    "settingsLangSelectWrapper",
+);
+export const settingsLangSelectValue = document.getElementById(
+    "settingsLangSelectValue",
+);
 export const settingsLangSelect = document.getElementById("settingsLangSelect");
 export const settingsTtsToggle = document.getElementById("settingsTtsToggle");
 

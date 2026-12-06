@@ -1,20 +1,30 @@
+import { createCustomSelect } from "./select.js";
 import {
     settingsBtn,
     settingsModal,
     settingsCloseBtn,
     settingsSaveBtn,
     settingsCancelBtn,
+    settingsLangSelectWrapper,
+    settingsLangSelectValue,
     settingsLangSelect,
     settingsTtsToggle,
 } from "./dom.js";
 import { loadSettings, saveSettings, get, set, getAll } from "./settings.js";
 
 let isOpen = false;
+let settingsLangSelectInstance = null;
 
 function fillFormFromSettings() {
     const settings = getAll();
-    if (settingsLangSelect) {
-        settingsLangSelect.value = settings.uiLanguage || "en";
+    const lang = settings.uiLanguage || "en";
+    if (settingsLangSelectInstance) {
+        settingsLangSelectInstance.value = lang;
+    } else if (settingsLangSelectWrapper) {
+        settingsLangSelectWrapper.dataset.value = lang;
+        if (settingsLangSelectValue) {
+            settingsLangSelectValue.textContent = lang === "en" ? "English" : lang;
+        }
     }
     if (settingsTtsToggle) {
         settingsTtsToggle.checked = settings.ttsEnabled !== false;
@@ -22,7 +32,10 @@ function fillFormFromSettings() {
 }
 
 function collectFormSettings() {
-    const lang = settingsLangSelect ? settingsLangSelect.value : "en";
+    const lang =
+        settingsLangSelectInstance && typeof settingsLangSelectInstance.value === "string"
+            ? settingsLangSelectInstance.value
+            : (settingsLangSelectWrapper && settingsLangSelectWrapper.dataset.value) || "en";
     const ttsEnabled = settingsTtsToggle ? settingsTtsToggle.checked : true;
     return { uiLanguage: lang, ttsEnabled };
 }
@@ -48,6 +61,9 @@ function closeSettings() {
     if (settingsModal) {
         settingsModal.hidden = true;
     }
+    if (document.body) {
+        document.body.classList.remove("modal-open");
+    }
     if (settingsBtn) {
         settingsBtn.focus();
         settingsBtn.setAttribute("aria-expanded", "false");
@@ -60,6 +76,9 @@ function openSettings() {
     settingsModal.hidden = false;
     isOpen = true;
     settingsBtn.setAttribute("aria-expanded", "true");
+    if (document.body) {
+        document.body.classList.add("modal-open");
+    }
 
     const firstFocusable =
         settingsLangSelect ||
@@ -85,6 +104,27 @@ function handleKeydown(e) {
 
 export function initSettingsUI() {
     if (!settingsBtn || !settingsModal) return;
+
+    if (
+        settingsLangSelectWrapper &&
+        settingsLangSelect &&
+        settingsLangSelectValue &&
+        settingsLangSelectWrapper.querySelector('[role="option"]')
+    ) {
+        settingsLangSelectInstance = createCustomSelect(
+            settingsLangSelectWrapper,
+            settingsLangSelect,
+            settingsLangSelectValue,
+            settingsLangSelectWrapper.querySelector(".custom-select-menu"),
+            {
+                storageKey: "mobile_ai_studio.settings.lang",
+                onChange: (val) => {
+                    set("uiLanguage", val);
+                    saveSettings();
+                },
+            },
+        );
+    }
 
     settingsBtn.addEventListener("click", () => {
         if (isOpen) {
