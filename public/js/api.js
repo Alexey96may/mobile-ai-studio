@@ -2,6 +2,7 @@ import { sendBtn, langSelectEl, promptEl, statusEl, setStatus } from "./dom.js";
 import { setBusy } from "./state.js";
 import { insertStreamingTurn, renderHistory, loadHistory } from "./history.js";
 import { playReplyAudio } from "./player.js";
+import { get } from "./settings.js";
 
 async function consumeNdjsonStream(res, onEvent) {
     if (!res.ok || !res.body) {
@@ -82,7 +83,7 @@ export async function askPrompt(rawPrompt) {
             await loadHistory();
         }
 
-        if (finalAudioUrl) {
+        if (finalAudioUrl && get("ttsEnabled")) {
             setStatus("Playing synthesized audio...", "busy");
             await playReplyAudio(finalAudioUrl);
             if (!statusEl.textContent.startsWith("Ready")) {
@@ -163,7 +164,7 @@ export async function sendVoiceBlob(blob) {
             await loadHistory();
         }
 
-        if (finalAudioUrl) {
+        if (finalAudioUrl && get("ttsEnabled")) {
             setStatus("Playing synthesized audio...", "busy");
             await playReplyAudio(finalAudioUrl);
             if (!statusEl.textContent.startsWith("Ready")) {
