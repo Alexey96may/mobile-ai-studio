@@ -12,6 +12,14 @@ export const promptsListEl = document.getElementById("promptsList");
 export const promptsCountEl = document.getElementById("promptsCount");
 export const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
+export const settingsBtn = document.getElementById("settingsBtn");
+export const settingsModal = document.getElementById("settingsModal");
+export const settingsCloseBtn = document.getElementById("settingsCloseBtn");
+export const settingsSaveBtn = document.getElementById("settingsSaveBtn");
+export const settingsCancelBtn = document.getElementById("settingsCancelBtn");
+export const settingsLangSelect = document.getElementById("settingsLangSelect");
+export const settingsTtsToggle = document.getElementById("settingsTtsToggle");
+
 const langSelectWrapperEl = document.getElementById("langSelectWrapper");
 const langSelectTriggerEl = document.getElementById("langSelect");
 const langSelectValueEl = document.getElementById("langSelectValue");
