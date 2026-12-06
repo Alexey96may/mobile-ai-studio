@@ -32,6 +32,7 @@ body {
     background: radial-gradient(circle at top, #151d2b 0%, var(--bg) 58%);
     color: var(--text);
     min-height: 100vh;
+    overflow-y: scroll;
 }
 
 .app {
@@ -155,9 +156,9 @@ input[type="text"]:focus {
 
 textarea {
     width: 100%;
-    min-height: 104px;
-    padding: 13px 14px;
-    font-size: 15px;
+    min-height: 96px;
+    padding: 10px 12px;
+    font-size: 13px;
     line-height: 1.5;
     color: var(--text);
     background: var(--surface-2);

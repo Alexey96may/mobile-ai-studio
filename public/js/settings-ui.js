@@ -91,9 +91,10 @@ function openSettings() {
 }
 
 function handleBackdropClick(e) {
-    if (e.target === settingsModal) {
-        closeSettings();
+    if (settingsModal && e.target.closest && e.target.closest(".modal-panel")) {
+        return;
     }
+    closeSettings();
 }
 
 function handleKeydown(e) {
