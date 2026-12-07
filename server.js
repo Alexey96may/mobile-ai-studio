@@ -85,12 +85,7 @@ async function runStreamingPipeline({
             sendEvent({ type: "delta", text: visiblePiece }),
     });
 
-    const updatedHistory = appendHistoryPair(
-        safeLang,
-        cleanPrompt,
-        displayText,
-        source,
-    );
+    const turnId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
     sendEvent({
         type: "tts_start",
@@ -98,7 +93,23 @@ async function runStreamingPipeline({
         label: "Piper: synthesizing voice...",
         reply: displayText,
     });
-    const audioUrl = await synthesizeSpeech(displayText, voiceModel);
+
+    let audioUrl = null;
+    try {
+        audioUrl = await synthesizeSpeech(displayText, voiceModel, turnId);
+    } catch (err) {
+        console.error("TTS synthesis failed:", err.message);
+        audioUrl = null;
+    }
+
+    const updatedHistory = appendHistoryPair(
+        safeLang,
+        cleanPrompt,
+        displayText,
+        source,
+        audioUrl,
+        turnId,
+    );
 
     sendEvent({
         type: "done",
@@ -185,11 +196,60 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && req.url === "/api/history/clear") {
+        const { pairs } = getHistoryState();
+        const resolvedTmpDir = path.resolve(TMP_DIR);
+        for (const pair of pairs) {
+            if (
+                typeof pair.audioUrl === "string" &&
+                pair.audioUrl.startsWith("/audio/")
+            ) {
+                const fileName = pair.audioUrl
+                    .slice("/audio/".length)
+                    .split("?")[0];
+                if (/^[a-zA-Z0-9_-]+\.mp3$/.test(fileName)) {
+                    const mp3Path = path.resolve(resolvedTmpDir, fileName);
+                    if (mp3Path.startsWith(resolvedTmpDir + path.sep)) {
+                        try {
+                            if (fs.existsSync(mp3Path)) {
+                                fs.unlinkSync(mp3Path);
+                            }
+                        } catch (_) {}
+                    }
+                }
+            }
+        }
         clearHistoryState();
         res.writeHead(200, {
             "Content-Type": "application/json; charset=utf-8",
         });
         return res.end(JSON.stringify({ ok: true, history: [] }));
+    }
+
+    const urlPath = (req.url || "").split("?")[0];
+
+    if (req.method === "GET" && urlPath.startsWith("/audio/")) {
+        const fileName = urlPath.slice("/audio/".length);
+        if (!/^[a-zA-Z0-9_-]+\.mp3$/.test(fileName)) {
+            res.writeHead(400);
+            return res.end("Invalid audio filename");
+        }
+        const resolvedTmpDir = path.resolve(TMP_DIR);
+        const mp3Path = path.resolve(resolvedTmpDir, fileName);
+        if (!mp3Path.startsWith(resolvedTmpDir + path.sep)) {
+            res.writeHead(403);
+            return res.end("Forbidden");
+        }
+        if (!fs.existsSync(mp3Path)) {
+            res.writeHead(404);
+            return res.end("No audio");
+        }
+        const stat = fs.statSync(mp3Path);
+        res.writeHead(200, {
+            "Content-Type": "audio/mpeg",
+            "Content-Length": stat.size,
+            "Accept-Ranges": "bytes",
+        });
+        return fs.createReadStream(mp3Path).pipe(res);
     }
 
     if (req.method === "GET" && req.url.startsWith("/audio.mp3")) {
