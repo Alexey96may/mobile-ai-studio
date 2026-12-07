@@ -1,4 +1,5 @@
 import { formatTurnTime } from "./dom.js";
+import { playReplyAudio } from "./player.js";
 
 function appendInlineFormatted(container, text) {
     const tokenRegex = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
@@ -156,7 +157,18 @@ export function createTurnCard(pair, options = {}) {
     aiMsg.className = "msg assistant";
     const aiMeta = document.createElement("div");
     aiMeta.className = "msg-meta";
-    aiMeta.textContent = "AI Reply";
+    aiMeta.appendChild(document.createTextNode("AI Reply"));
+    if (pair.audioUrl && !streaming) {
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "mini-btn";
+        playBtn.textContent = "▶ Play";
+        playBtn.title = "Play reply audio";
+        playBtn.addEventListener("click", () => {
+            playReplyAudio(pair.audioUrl);
+        });
+        aiMeta.appendChild(playBtn);
+    }
     const aiText = document.createElement("div");
     aiText.className = "msg-text";
 

@@ -90,7 +90,9 @@ function seekFromClientX(clientX) {
 }
 
 export async function playReplyAudio(audioUrl) {
+    if (!audioUrl) return;
     stopPlayerProgressLoop();
+    playerEl.pause();
     const stamp = Date.now();
     playerEl.currentTime = 0;
     playerFillEl.style.width = "0%";
