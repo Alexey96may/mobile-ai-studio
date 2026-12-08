@@ -2,6 +2,8 @@
 
 First off, thank you for considering contributing to **Mobile AI Studio**. Because this project runs offline on Android devices via **Termux** and **Debian (`proot-distro`)**, small, clean, and well-tested changes are especially valuable.
 
+If you are planning a larger feature or want to see what is coming next, check ROADMAP.md and open or comment on a matching issue first so your work aligns with the current milestone.
+
 ---
 
 ## Project Scope & Design Principles
@@ -13,7 +15,7 @@ First off, thank you for considering contributing to **Mobile AI Studio**. Becau
 
 ---
 
-## Repository Structure
+## Key Code & Scripts
 
 - `server.js` — HTTP server entry point (`:8090`) wiring routes, static assets, and NDJSON streaming endpoints (`/api/ask-stream`, `/api/voice`).
 - `lib/config.js` — Runtime constants and binary/model paths (`PORT`, `LLAMA_URL`, `PIPER_BIN`, `WHISPER_BIN`, `WHISPER_MODEL`, etc.).
@@ -36,7 +38,7 @@ First off, thank you for considering contributing to **Mobile AI Studio**. Becau
 ### 1. Fork, Clone & Branch
 
 ```bash
-git clone git@github.com:<your-username>/mobile-ai-studio.git
+git clone git@github.com:Alexey96may/mobile-ai-studio.git
 cd ~/mobile-ai-studio
 git checkout -b feat/<short-topic>
 ```
