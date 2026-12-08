@@ -6,7 +6,7 @@
 
 Mobile AI Studio is a lightweight, zero-dependency Node.js web interface and backend orchestrator designed to run a complete local voice-to-voice AI pipeline directly on an Android smartphone inside **Termux**. It connects local speech recognition, a local LLM, and neural text-to-speech into a single mobile-friendly web UI — completely offline, with no cloud APIs, telemetry, or subscriptions required.
 
-For planned milestones and future directions (modularity, bring-your-own models, context control, and launcher ergonomics), see ROADMAP.md.
+For planned milestones and future directions (modularity, bring-your-own models, context control, and launcher ergonomics), see [ROADMAP.md](ROADMAP.md).
 
 ---
 

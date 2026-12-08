@@ -2,7 +2,7 @@
 
 First off, thank you for considering contributing to **Mobile AI Studio**. Because this project runs offline on Android devices via **Termux** and **Debian (`proot-distro`)**, small, clean, and well-tested changes are especially valuable.
 
-If you are planning a larger feature or want to see what is coming next, check ROADMAP.md and open or comment on a matching issue first so your work aligns with the current milestone.
+If you are planning a larger feature or want to see what is coming next, check [ROADMAP.md](ROADMAP.md) and open or comment on a matching issue first so your work aligns with the current milestone.
 
 ---
 
