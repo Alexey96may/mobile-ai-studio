@@ -1,5 +1,12 @@
 ![MOBILE-AI-STUDIO — Offline Local Voice AI](docs/studio-logo.png)
 
+[![Termux](https://img.shields.io/badge/Termux-Android-000000?logo=termux&logoColor=white)](README.md)
+[![Node.js](https://img.shields.io/badge/Node.js-server.js-339933?logo=nodedotjs&logoColor=white)](server.js)
+[![llama.cpp](https://img.shields.io/badge/LLM-llama.cpp-1E88E5)](https://github.com/ggml-org/llama.cpp)
+[![whisper.cpp](https://img.shields.io/badge/STT-whisper.cpp-5E35B1)](https://github.com/ggml-org/whisper.cpp)
+[![Piper TTS](https://img.shields.io/badge/TTS-Piper-00897B)](https://github.com/rhasspy/piper)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 # Mobile AI Studio
 
 **Offline Local Voice & Text AI Assistant for Android (Termux)**
