@@ -1,0 +1,56 @@
+name: 🎨 Design improvement
+type: "Task"
+description: Suggest a UX/UI or visual improvement (ideally with an imperative title starting with a capital letter, e.g., "Improve button contrast")
+body:
+    - type: checkboxes
+      id: checks
+      attributes:
+          label: Pre-submission checks
+          options:
+              - label: I searched existing issues to avoid duplicates
+                required: true
+
+    - type: textarea
+      id: current_state
+      attributes:
+          label: Current state / problem
+          description: What feels off, confusing, or broken in the current UI/UX.
+          placeholder: Currently the layout/element...
+      validations:
+          required: true
+
+    - type: textarea
+      id: proposed_design
+      attributes:
+          label: Proposed improvement
+          description: Describe the desired visual layout, states, or interaction.
+          placeholder: Describe how it should look and behave...
+      validations:
+          required: true
+
+    - type: textarea
+      id: context
+      attributes:
+          label: Context / references
+          description: Affected screens/components, links, mockups, or screenshots.
+          placeholder: |
+              - Screen / component: ...
+              - Notes / links: ...
+      validations:
+          required: false
+
+    - type: textarea
+      id: acceptance
+      attributes:
+          label: Acceptance criteria
+          description: What must be true for this design change to be considered done.
+          placeholder: |
+              - Works cleanly across target viewports
+              - Matches existing design tokens / styles
+      validations:
+          required: false
+
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for suggesting a design improvement! If you'd like to help implement it (in whole or in part), feel free to mention it in a comment.

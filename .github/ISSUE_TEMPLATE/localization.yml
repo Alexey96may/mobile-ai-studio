@@ -1,0 +1,49 @@
+name: 🌐 Localization
+type: "Task"
+description: Report localization issues or add missing translations (ideally with an imperative title starting with a capital letter, e.g., "Add Greek translation for settings")
+body:
+    - type: checkboxes
+      id: checks
+      attributes:
+          label: Pre-submission checks
+          options:
+              - label: I searched existing issues to avoid duplicates
+                required: true
+
+    - type: textarea
+      id: scope
+      attributes:
+          label: Target language / scope
+          description: Specify the language/locale and what needs translation or fixing.
+          placeholder: |
+              - Locale / language: ...
+              - Area (UI, docs, messages, plurals): ...
+      validations:
+          required: true
+
+    - type: textarea
+      id: details
+      attributes:
+          label: Details / examples
+          description: Untranslated strings, inaccurate phrasing, or formatting issues.
+          placeholder: |
+              - ...
+              - ...
+      validations:
+          required: false
+
+    - type: textarea
+      id: acceptance
+      attributes:
+          label: Acceptance criteria
+          description: What must be true for this localization task to be considered done.
+          placeholder: |
+              - All target strings are translated and reviewed
+              - Layout and placeholders remain intact
+      validations:
+          required: false
+
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for helping bring the project to more languages! If you'd like to help with this task (in whole or in part), feel free to mention it in a comment.
